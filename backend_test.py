@@ -480,56 +480,68 @@ class ArenaSchedulerTester:
         
         # Test accessing owner endpoint as client
         if self.tokens.get('client'):
-            response = self.make_request('GET', '/owner/arenas', token=self.tokens['client'])
-            
-            if response and response.status_code == 403:
-                data = response.json()
-                if not data.get('success') and 'acesso negado' in data.get('error', '').lower():
-                    self.log_result(
-                        "Owner Route Protection",
-                        True,
-                        "System correctly denied client access to owner endpoint",
-                        f"Error: {data.get('error')}"
-                    )
+            try:
+                response = self.make_request('GET', '/owner/arenas', token=self.tokens['client'])
+                
+                if response and response.status_code == 403:
+                    data = response.json()
+                    if not data.get('success') and 'acesso negado' in data.get('error', '').lower():
+                        self.log_result(
+                            "Owner Route Protection",
+                            True,
+                            "System correctly denied client access to owner endpoint",
+                            f"Error: {data.get('error')}"
+                        )
+                    else:
+                        self.log_result("Owner Route Protection", False, "Unexpected error response", str(data))
                 else:
-                    self.log_result("Owner Route Protection", False, "Unexpected error response", str(data))
-            else:
-                self.log_result("Owner Route Protection", False, "System should have denied access with 403")
+                    status = response.status_code if response else "No response"
+                    self.log_result("Owner Route Protection", False, f"Expected 403, got {status}")
+            except Exception as e:
+                self.log_result("Owner Route Protection", False, f"Request failed: {e}")
         
         # Test accessing admin endpoint as owner
         if self.tokens.get('owner'):
-            response = self.make_request('GET', '/admin/stats', token=self.tokens['owner'])
+            try:
+                response = self.make_request('GET', '/admin/stats', token=self.tokens['owner'])
+                
+                if response and response.status_code == 403:
+                    data = response.json()
+                    if not data.get('success') and 'acesso negado' in data.get('error', '').lower():
+                        self.log_result(
+                            "Admin Route Protection",
+                            True,
+                            "System correctly denied owner access to admin endpoint",
+                            f"Error: {data.get('error')}"
+                        )
+                    else:
+                        self.log_result("Admin Route Protection", False, "Unexpected error response", str(data))
+                else:
+                    status = response.status_code if response else "No response"
+                    self.log_result("Admin Route Protection", False, f"Expected 403, got {status}")
+            except Exception as e:
+                self.log_result("Admin Route Protection", False, f"Request failed: {e}")
+        
+        # Test accessing protected endpoint without token
+        try:
+            response = self.make_request('GET', '/reservations/my')
             
-            if response and response.status_code == 403:
+            if response and response.status_code == 401:
                 data = response.json()
-                if not data.get('success') and 'acesso negado' in data.get('error', '').lower():
+                if not data.get('success') and 'não autenticado' in data.get('error', '').lower():
                     self.log_result(
-                        "Admin Route Protection",
+                        "Authentication Protection",
                         True,
-                        "System correctly denied owner access to admin endpoint",
+                        "System correctly denied unauthenticated access",
                         f"Error: {data.get('error')}"
                     )
                 else:
-                    self.log_result("Admin Route Protection", False, "Unexpected error response", str(data))
+                    self.log_result("Authentication Protection", False, "Unexpected error response", str(data))
             else:
-                self.log_result("Admin Route Protection", False, "System should have denied access with 403")
-        
-        # Test accessing protected endpoint without token
-        response = self.make_request('GET', '/reservations/my')
-        
-        if response and response.status_code == 401:
-            data = response.json()
-            if not data.get('success') and 'não autenticado' in data.get('error', '').lower():
-                self.log_result(
-                    "Authentication Protection",
-                    True,
-                    "System correctly denied unauthenticated access",
-                    f"Error: {data.get('error')}"
-                )
-            else:
-                self.log_result("Authentication Protection", False, "Unexpected error response", str(data))
-        else:
-            self.log_result("Authentication Protection", False, "System should have denied access with 401")
+                status = response.status_code if response else "No response"
+                self.log_result("Authentication Protection", False, f"Expected 401, got {status}")
+        except Exception as e:
+            self.log_result("Authentication Protection", False, f"Request failed: {e}")
     
     def run_all_tests(self):
         """Run all backend tests"""
