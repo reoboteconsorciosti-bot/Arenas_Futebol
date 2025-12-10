@@ -126,99 +126,123 @@ backend:
 
   - task: "API de listagem de arenas"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "GET /api/arenas retorna todas as arenas ativas. Testado com curl e retornou 5 arenas de Campo Grande-MS"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Arena listing working perfectly. Returns 8 active arenas with complete data (name, address, city, price, etc.)"
 
   - task: "API de agenda/schedule com horários disponíveis"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "GET /api/schedule/:arenaId/:date retorna grid de horários 8h-23h com disponibilidade e preço. Implementa lógica de conflito"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Schedule API working perfectly. Returns 15 time slots (8h-23h) with availability status and pricing. Correctly shows occupied vs available slots."
 
   - task: "API de criação de reserva com validação de conflito"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "POST /api/reservations cria reserva com validação de conflito de horários. Calcula preço automaticamente (duration * pricePerHour)"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Reservation creation working perfectly. Creates reservations with correct pricing calculation. CRITICAL: Conflict validation working - correctly rejects overlapping reservations with 400 error."
 
   - task: "API de confirmação de pagamento"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "POST /api/payment/confirm atualiza status da reserva para 'confirmed'. Sistema simulado mas realista"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Payment confirmation working perfectly. Updates reservation status to 'confirmed' and records payment method and timestamp."
 
   - task: "API de minhas reservas (cliente)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "GET /api/reservations/my retorna reservas do usuário autenticado com dados da arena"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: My reservations API working perfectly. Returns user's reservations with enriched arena data (name, address). Proper authentication required."
 
   - task: "API de cancelamento de reserva"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "PUT /api/reservations/:id/cancel cancela reserva do cliente"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Reservation cancellation working perfectly. Fixed minor issue with JSON parsing. Now correctly cancels reservations and updates status to 'cancelled'."
 
   - task: "APIs do dono (owner) - arenas e reservas"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "GET /api/owner/arenas, POST /api/owner/arenas, PUT /api/owner/arenas/:id, GET /api/owner/reservations implementados"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Owner APIs working perfectly. Can list own arenas, create new arenas, and view reservations for owned arenas. Proper role-based access control enforced."
 
   - task: "APIs admin - estatísticas e gerenciamento"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "GET /api/admin/stats, /api/admin/arenas, /api/admin/users implementados para painel administrativo"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Admin APIs working perfectly. Statistics show correct counts (8 arenas, 6 users, R$580 revenue). Can view all arenas and users. Proper admin-only access control."
 
   - task: "Database seed com dados de exemplo"
     implemented: true
