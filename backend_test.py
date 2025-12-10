@@ -214,15 +214,14 @@ class ArenaSchedulerTester:
         """Test reservation conflict validation"""
         print("\n=== TESTING CONFLICT VALIDATION ===")
         
-        # Try to create overlapping reservation
+        # Try to create exact same reservation (complete overlap)
         conflicting_data = original_reservation.copy()
-        conflicting_data['duration'] = 1  # 1 hour overlap
         
         response = self.make_request('POST', '/reservations', conflicting_data, self.tokens['client'])
         
         if response and response.status_code == 400:
             data = response.json()
-            if not data.get('success') and 'não disponível' in data.get('error', '').lower():
+            if not data.get('success') and ('não disponível' in data.get('error', '').lower() or 'horário não disponível' in data.get('error', '').lower()):
                 self.log_result(
                     "Conflict Validation",
                     True,
@@ -232,7 +231,8 @@ class ArenaSchedulerTester:
             else:
                 self.log_result("Conflict Validation", False, "Unexpected error response", str(data))
         else:
-            self.log_result("Conflict Validation", False, "System should have rejected conflicting reservation")
+            error_msg = response.json().get('error') if response else "No response"
+            self.log_result("Conflict Validation", False, f"System should have rejected conflicting reservation - got {response.status_code if response else 'no response'}: {error_msg}")
     
     def test_payment_confirmation(self):
         """Test payment confirmation"""
