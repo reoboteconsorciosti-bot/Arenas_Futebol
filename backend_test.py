@@ -217,22 +217,26 @@ class ArenaSchedulerTester:
         # Try to create exact same reservation (complete overlap)
         conflicting_data = original_reservation.copy()
         
-        response = self.make_request('POST', '/reservations', conflicting_data, self.tokens['client'])
-        
-        if response and response.status_code == 400:
-            data = response.json()
-            if not data.get('success') and ('não disponível' in data.get('error', '').lower() or 'horário não disponível' in data.get('error', '').lower()):
-                self.log_result(
-                    "Conflict Validation",
-                    True,
-                    "System correctly rejected conflicting reservation",
-                    f"Error: {data.get('error')}"
-                )
+        try:
+            response = self.make_request('POST', '/reservations', conflicting_data, self.tokens['client'])
+            
+            if response and response.status_code == 400:
+                data = response.json()
+                if not data.get('success') and ('não disponível' in data.get('error', '').lower() or 'horário não disponível' in data.get('error', '').lower()):
+                    self.log_result(
+                        "Conflict Validation",
+                        True,
+                        "System correctly rejected conflicting reservation",
+                        f"Error: {data.get('error')}"
+                    )
+                else:
+                    self.log_result("Conflict Validation", False, "Unexpected error response", str(data))
             else:
-                self.log_result("Conflict Validation", False, "Unexpected error response", str(data))
-        else:
-            error_msg = response.json().get('error') if response else "No response"
-            self.log_result("Conflict Validation", False, f"System should have rejected conflicting reservation - got {response.status_code if response else 'no response'}: {error_msg}")
+                status = response.status_code if response else "No response"
+                error_msg = response.json().get('error') if response else "No response"
+                self.log_result("Conflict Validation", False, f"Expected 400, got {status}: {error_msg}")
+        except Exception as e:
+            self.log_result("Conflict Validation", False, f"Request failed: {e}")
     
     def test_payment_confirmation(self):
         """Test payment confirmation"""
