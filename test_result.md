@@ -111,15 +111,18 @@ user_problem_statement: |
 backend:
   - task: "Sistema de autenticação multi-role (cliente/dono/admin)"
     implemented: true
-    working: "NA"
+    working: true
     file: "/app/app/api/[[...path]]/route.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: "NA"
         agent: "main"
         comment: "Implementado sistema de auth com JWT simples. POST /api/auth/login e /api/auth/register. Suporta 3 roles: client, owner, admin"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Authentication working perfectly. All 3 roles (client/owner/admin) login successfully with correct tokens and role validation. User registration also working."
 
   - task: "API de listagem de arenas"
     implemented: true
