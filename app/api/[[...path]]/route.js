@@ -401,7 +401,12 @@ export async function PUT(request, { params }) {
     const { db } = await connectToDatabase();
     const path = params?.path || [];
     const endpoint = '/' + path.join('/');
-    const body = await request.json();
+    
+    // Only parse JSON body for endpoints that need it (not for cancellation)
+    let body = null;
+    if (!endpoint.endsWith('/cancel')) {
+      body = await request.json();
+    }
 
     // PUT /owner/arenas/:id - Atualizar arena
     if (endpoint.startsWith('/owner/arenas/') && path.length === 3) {
